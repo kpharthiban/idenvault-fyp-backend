@@ -16,7 +16,14 @@ app.use(morgan('dev'));
 app.use(express.json({ limit: '10mb' }));
 
 // Global rate limiter (100 requests per 15 min per IP)
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
+// Health endpoint is exempt so uptime pingers / Docker healthchecks don't exhaust the budget
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    skip: (req) => req.path === '/api/health',
+  })
+);
 
 // All routes under /api
 app.use('/api', router);

@@ -1,15 +1,19 @@
 -- =============================================================================
--- Migration: 002_seed_default_templates
--- Description: Seeds 4 system-level default templates that are available to all
---              issuers. Uses the zero-address as a sentinel wallet to distinguish
---              these from issuer-created templates.
+-- Migration: 20260706_seed_default_templates
+-- Description: Seeds 4 system-level default templates available to all issuers.
+--              Uses the zero-address as a sentinel wallet to distinguish these
+--              from issuer-created templates.
+--
+--              Ported from the legacy src/migrations/002_seed_default_templates.sql
+--              as part of consolidating all migrations under supabase/migrations/.
+--              Each insert is guarded with WHERE NOT EXISTS so the migration is
+--              idempotent — safe to run against a live DB that already has them
+--              and against a fresh DB.
 -- =============================================================================
 
-insert into templates (issuer_wallet, title, type, description, issuance_mode, requires_certificate, fields)
-values
-
 -- 1. Bachelor of Computer Science (Honours)
-(
+insert into templates (issuer_wallet, title, type, description, issuance_mode, requires_certificate, fields)
+select
   '0x0000000000000000000000000000000000000000',
   'Bachelor of Computer Science (Honours)',
   'Degree',
@@ -24,10 +28,15 @@ values
     { "name": "description",    "label": "Description",      "type": "textarea", "required": false, "placeholder": "",                              "options": [] },
     { "name": "certificate",    "label": "Certificate",      "type": "file",     "required": true,  "placeholder": "",                              "options": [] }
   ]'::jsonb
-),
+where not exists (
+  select 1 from templates
+  where issuer_wallet = '0x0000000000000000000000000000000000000000'
+    and title = 'Bachelor of Computer Science (Honours)'
+);
 
 -- 2. Dean's List Award 2024
-(
+insert into templates (issuer_wallet, title, type, description, issuance_mode, requires_certificate, fields)
+select
   '0x0000000000000000000000000000000000000000',
   'Dean''s List Award 2024',
   'Award',
@@ -40,10 +49,15 @@ values
     { "name": "gpaThreshold",     "label": "GPA Threshold",     "type": "text",     "required": false, "placeholder": "e.g. 3.7",                          "options": [] },
     { "name": "description",      "label": "Description",       "type": "textarea", "required": false, "placeholder": "",                                  "options": [] }
   ]'::jsonb
-),
+where not exists (
+  select 1 from templates
+  where issuer_wallet = '0x0000000000000000000000000000000000000000'
+    and title = 'Dean''s List Award 2024'
+);
 
 -- 3. Certified Ethical Hacker (Practical)
-(
+insert into templates (issuer_wallet, title, type, description, issuance_mode, requires_certificate, fields)
+select
   '0x0000000000000000000000000000000000000000',
   'Certified Ethical Hacker (Practical)',
   'Certificate',
@@ -58,10 +72,15 @@ values
     { "name": "description",       "label": "Description",        "type": "textarea", "required": false, "placeholder": "",                    "options": [] },
     { "name": "certificate",       "label": "Certificate",        "type": "file",     "required": true,  "placeholder": "",                    "options": [] }
   ]'::jsonb
-),
+where not exists (
+  select 1 from templates
+  where issuer_wallet = '0x0000000000000000000000000000000000000000'
+    and title = 'Certified Ethical Hacker (Practical)'
+);
 
 -- 4. Student Identification Credential
-(
+insert into templates (issuer_wallet, title, type, description, issuance_mode, requires_certificate, fields)
+select
   '0x0000000000000000000000000000000000000000',
   'Student Identification Credential',
   'Status',
@@ -75,4 +94,8 @@ values
     { "name": "enrollmentDate",  "label": "Enrollment Date",  "type": "date", "required": true,  "placeholder": "",                                       "options": [] },
     { "name": "expiryDate",      "label": "Expiry Date",      "type": "date", "required": true,  "placeholder": "",                                       "options": [] }
   ]'::jsonb
+where not exists (
+  select 1 from templates
+  where issuer_wallet = '0x0000000000000000000000000000000000000000'
+    and title = 'Student Identification Credential'
 );
