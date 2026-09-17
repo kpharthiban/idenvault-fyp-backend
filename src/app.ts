@@ -11,7 +11,9 @@ const app = express();
 
 // Security + logging
 app.use(helmet());
-app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
+// FRONTEND_URL may list several origins, comma-separated (e.g. IdenVault + CredsChain)
+const allowedOrigins = env.FRONTEND_URL.split(',').map((o) => o.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(morgan('dev'));
 app.use(express.json({ limit: '10mb' }));
 
